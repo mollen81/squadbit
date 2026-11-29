@@ -1,4 +1,4 @@
-package com.squad.user.event;
+package com.squad.user.kafka.event;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,6 +1,6 @@
 package com.squad.user.kafka;
 
-import com.squad.user.event.UserRegisteredEvent;
+import com.squad.user.kafka.event.UserRegisteredEvent;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

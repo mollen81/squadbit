@@ -1,7 +1,7 @@
 import com.squad.user.grpc.ResolveSteamAuthRequest;
 import com.squad.user.grpc.ResolveSteamAuthResponse;
-import com.squad.user.domain.User;
-import com.squad.user.event.UserRegisteredEvent;
+import com.squad.user.domain.entity.User;
+import com.squad.user.kafka.event.UserRegisteredEvent;
 import com.squad.user.kafka.UserEventProducer;
 import com.squad.user.repository.UserRepository;
 import com.squad.user.service.AuthGrpcService;
