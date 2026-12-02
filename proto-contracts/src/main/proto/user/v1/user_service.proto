@@ -2,13 +2,17 @@ syntax = "proto3";
 
 package squad.user.v1;
 
+import "google/protobuf/timestamp.proto";
+
 option java_multiple_files = true;
 option java_package = "com.squad.user.grpc";
 
 service UserService {
   rpc GetUserById (GetUserByIdRequest) returns (GetUserByIdResponse);
   rpc GetUserBySteamId (GetUserBySteamIdRequest) returns (GetUserBySteamIdResponse);
-  rpc AuthUser(AuthUserRequest) returns (AuthUserResponse);
+  rpc SignIn(SignInRequest) returns (SignInResponse);
+  rpc SignUp(SignUpRequest) returns (SignUpResponse);
+  rpc ResolveSteamAuth (ResolveSteamAuthRequest) returns (ResolveSteamAuthResponse);
 }
 
 message GetUserByIdRequest {
@@ -30,32 +34,41 @@ message GetUserBySteamIdResponse {
 message User {
   string id = 1;
   string steam_id = 2;
-  string nickname = 3;
-  string avatar_url = 4;
-  string registered_at = 5;
+  string username = 3;
+  string email = 4;
+  string avatar_url = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp last_login_at = 7;
 }
 
 
-message AuthUserRequest {
+message SignInRequest {
   string email = 1;
   string password = 2;
 }
 
-message AuthUserResponse {
+message SignInResponse {
   string message = 1;
 }
 
 
-service AuthService {
-  rpc ResolveSteamAuth (ResolveSteamAuthRequest) returns (ResolveSteamAuthResponse);
+message SignUpRequest {
+  string email = 1;
+  string password = 2;
+  string username = 3;
 }
+
+message SignUpResponse {
+  string message = 1;
+}
+
 
 message ResolveSteamAuthRequest {
   map<string, string> openid_params = 1;
 }
 
 message ResolveSteamAuthResponse {
-  string user_id = 1; // UserEntity uuid
+  string user_id = 1;
   string steam_id = 2;
   string token = 3;
   bool is_new_user = 4;
