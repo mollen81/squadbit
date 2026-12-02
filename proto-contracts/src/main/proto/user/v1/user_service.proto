@@ -68,7 +68,7 @@ message ResolveSteamAuthRequest {
 }
 
 message ResolveSteamAuthResponse {
-  string user_id = 1; // UserEntity uuid
+  string user_id = 1;
   string steam_id = 2;
   string token = 3;
   bool is_new_user = 4;
