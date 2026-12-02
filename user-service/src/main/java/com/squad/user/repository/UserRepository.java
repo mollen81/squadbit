@@ -18,4 +18,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByEmail(@NonNull String email);
 
     Optional<User> findBySteamId(@NonNull String steamId);
+
+    boolean existsByEmail(@NonNull UUID uuid);
+
+    boolean existsByUsername(@NonNull String username);
 }
