@@ -33,12 +33,12 @@ message GetUserBySteamIdResponse {
 
 message User {
   string id = 1;
-  string steamId = 2;
+  string steam_id = 2;
   string username = 3;
   string email = 4;
-  string avatarUrl = 5;
-  google.protobuf.Timestamp createdAt = 6;
-  google.protobuf.Timestamp lastLoginAt = 7;
+  string avatar_url = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp last_login_at = 7;
 }
 
 
