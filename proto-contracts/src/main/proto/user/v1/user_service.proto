@@ -48,7 +48,7 @@ message SignInRequest {
 }
 
 message SignInResponse {
-  string message = 1;
+  string token = 2;
 }
 
 
@@ -59,7 +59,7 @@ message SignUpRequest {
 }
 
 message SignUpResponse {
-  string message = 1;
+  string token = 2;
 }
 
 
