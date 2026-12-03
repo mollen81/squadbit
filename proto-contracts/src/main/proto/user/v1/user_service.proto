@@ -10,8 +10,8 @@ option java_package = "com.squad.user.grpc";
 service UserService {
   rpc GetUserById (GetUserByIdRequest) returns (GetUserByIdResponse);
   rpc GetUserBySteamId (GetUserBySteamIdRequest) returns (GetUserBySteamIdResponse);
-  rpc SignIn(SignInRequest) returns (JwtAuthenticationResponse);
-  rpc SignUp(SignUpRequest) returns (JwtAuthenticationResponse);
+  rpc SignIn(SignInRequest) returns (SignInResponse);
+  rpc SignUp(SignUpRequest) returns (SignUpResponse);
   rpc ResolveSteamAuth (ResolveSteamAuthRequest) returns (ResolveSteamAuthResponse);
 }
 
@@ -47,14 +47,19 @@ message SignInRequest {
   string password = 2;
 }
 
+message SignInResponse {
+  string token = 2;
+}
+
+
 message SignUpRequest {
   string email = 1;
   string password = 2;
   string username = 3;
 }
 
-message JwtAuthenticationResponse {
-  string token = 1;
+message SignUpResponse {
+  string token = 2;
 }
 
 
