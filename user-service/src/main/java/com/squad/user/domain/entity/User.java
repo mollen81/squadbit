@@ -35,7 +35,7 @@ public class User implements UserDetails {
     @Column(unique = true)
     private String email;
 
-    @Column
+    @Column(nullable = false)
     private String password;
 
     @Column(name = "avatar_url")

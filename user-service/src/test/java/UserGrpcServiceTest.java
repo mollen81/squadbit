@@ -2,9 +2,9 @@ import com.squad.user.grpc.ResolveSteamAuthRequest;
 import com.squad.user.grpc.ResolveSteamAuthResponse;
 import com.squad.user.domain.entity.User;
 import com.squad.user.kafka.event.UserRegisteredEvent;
-import com.squad.user.kafka.UserEventProducer;
+import com.squad.user.kafka.KafkaProducer;
 import com.squad.user.repository.UserRepository;
-import com.squad.user.service.AuthGrpcService;
+import com.squad.user.service.UserGrpcService;
 import com.squad.user.service.SteamOpenIdValidator;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
@@ -26,10 +26,10 @@ import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class AuthGrpcServiceTest {
+public class UserGrpcServiceTest {
 
     @InjectMocks
-    AuthGrpcService authGrpcService;
+    UserGrpcService userGrpcService;
 
     @Mock
     SteamOpenIdValidator steamValidator;
@@ -41,7 +41,7 @@ public class AuthGrpcServiceTest {
     StreamObserver<com.squad.user.grpc.ResolveSteamAuthResponse> responseObserver;
 
     @Mock
-    UserEventProducer userEventProducer;
+    KafkaProducer kafkaProducer;
 
     @Captor
     private ArgumentCaptor<ResolveSteamAuthResponse> responseCaptor;
@@ -69,10 +69,10 @@ public class AuthGrpcServiceTest {
                 .build();
         when(userRepo.save(any(User.class))).thenReturn(savedUser);
 
-        authGrpcService.resolveSteamAuth(request, responseObserver);
+        userGrpcService.resolveSteamAuth(request, responseObserver);
 
         verify(userRepo, times(1)).save(any(User.class));
-        verify(userEventProducer, times(1)).sendUserRegisteredEvent(any(UserRegisteredEvent.class));
+        verify(kafkaProducer, times(1)).sendUserRegisteredEvent(any(UserRegisteredEvent.class));
 
         verify(responseObserver).onNext(responseCaptor.capture());
         verify(responseObserver).onCompleted();
@@ -95,10 +95,10 @@ public class AuthGrpcServiceTest {
 
         when(userRepo.save(any(User.class))).thenReturn(existingUser);
 
-        authGrpcService.resolveSteamAuth(request, responseObserver);
+        userGrpcService.resolveSteamAuth(request, responseObserver);
 
         verify(userRepo, times(1)).save(existingUser);
-        verify(userEventProducer, never()).sendUserRegisteredEvent(any());
+        verify(kafkaProducer, never()).sendUserRegisteredEvent(any());
 
         verify(responseObserver).onNext(responseCaptor.capture());
         ResolveSteamAuthResponse response = responseCaptor.getValue();
@@ -110,7 +110,7 @@ public class AuthGrpcServiceTest {
         when(steamValidator.validateAndExtractSteamId(anyMap()))
                 .thenThrow(new RuntimeException("Invalid Steam OpenID Signature"));
 
-        authGrpcService.resolveSteamAuth(request, responseObserver);
+        userGrpcService.resolveSteamAuth(request, responseObserver);
 
         verify(responseObserver).onError(any(StatusRuntimeException.class));
         verify(userRepo, never()).save(any());

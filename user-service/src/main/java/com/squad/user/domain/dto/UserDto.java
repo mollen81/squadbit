@@ -10,6 +10,5 @@ public record UserDto(
         String email,
         String avatarUrl,
         OffsetDateTime createdAt,
-        OffsetDateTime updatedAt,
         OffsetDateTime lastLoginAt
 ) {}

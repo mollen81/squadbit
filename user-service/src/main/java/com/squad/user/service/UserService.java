@@ -51,7 +51,6 @@ public class UserService {
                 entity.getEmail(),
                 entity.getAvatarUrl(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt(),
                 entity.getLastLoginAt()
         );
     }
