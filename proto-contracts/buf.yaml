@@ -1,4 +1,4 @@
-version: v2
+version: v1
 modules:
   - path: src/main/proto
 lint:
@@ -10,3 +10,5 @@ lint:
 breaking:
   use:
     - FILE
+  except:
+    - FIELD_NO_DELETE
