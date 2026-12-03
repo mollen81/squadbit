@@ -12,7 +12,7 @@ service UserService {
   rpc GetUserBySteamId (GetUserBySteamIdRequest) returns (GetUserBySteamIdResponse);
   rpc SignIn(SignInRequest) returns (SignInResponse);
   rpc SignUp(SignUpRequest) returns (SignUpResponse);
-  rpc ResolveSteamAuth (ResolveSteamAuthRequest) returns (ResolveSteamAuthResponse);
+  rpc SteamSignIn (SteamSignInRequest) returns (SteamSignInResponse);
 }
 
 message GetUserByIdRequest {
@@ -63,13 +63,10 @@ message SignUpResponse {
 }
 
 
-message ResolveSteamAuthRequest {
+message SteamSignInRequest {
   map<string, string> openid_params = 1;
 }
 
-message ResolveSteamAuthResponse {
-  string user_id = 1;
-  string steam_id = 2;
-  string token = 3;
-  bool is_new_user = 4;
+message SteamSignInResponse {
+  string token = 1;
 }
