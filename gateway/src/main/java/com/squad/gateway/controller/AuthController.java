@@ -1,7 +1,6 @@
 package com.squad.gateway.controller;
 
 import com.squad.user.grpc.ResolveSteamAuthResponse;
-import com.squad.gateway.service.user.AuthGrpcClientService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

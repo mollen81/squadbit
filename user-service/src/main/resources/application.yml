@@ -7,8 +7,8 @@ spring:
 
   datasource:
     url: ${SPRING_DATASOURCE_URL}
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+    username: user_user
+    password: ${USER_USER_PASS}
 
   jpa:
     hibernate:
@@ -18,10 +18,6 @@ spring:
       hibernate:
         default_schema: public
         format_sql: true
-    user: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
-    defaultSchema: public
-
 
   flyway:
     enabled: true

@@ -14,3 +14,4 @@ rootProject.name = 'squadbit'
         include(module)
     }
 }
+include 'auth-service'

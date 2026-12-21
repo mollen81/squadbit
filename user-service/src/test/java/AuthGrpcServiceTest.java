@@ -4,7 +4,6 @@ import com.squad.user.domain.User;
 import com.squad.user.event.UserRegisteredEvent;
 import com.squad.user.kafka.UserEventProducer;
 import com.squad.user.repository.UserRepository;
-import com.squad.user.service.AuthGrpcService;
 import com.squad.user.service.SteamOpenIdValidator;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
