@@ -9,17 +9,28 @@ option java_package = "com.squad.user.grpc";
 
 service UserService {
   rpc GetUserById (GetUserByIdRequest) returns (GetUserByIdResponse);
+  rpc GetUserByUsername (GetUserByUsernameRequest) returns (GetUSerByUsernameResponse);
   rpc GetUserBySteamId (GetUserBySteamIdRequest) returns (GetUserBySteamIdResponse);
   rpc SignIn(SignInRequest) returns (SignInResponse);
   rpc SignUp(SignUpRequest) returns (SignUpResponse);
   rpc SignInSteam (SignInSteamRequest) returns (SignInSteamResponse);
 }
 
+
 message GetUserByIdRequest {
   string id = 1;
 }
 
 message GetUserByIdResponse {
+  User user = 1;
+}
+
+
+message GetUserByUsernameRequest {
+  string username = 1;
+}
+
+message GetUSerByUsernameResponse {
   User user = 1;
 }
 
@@ -35,7 +46,6 @@ message User {
   string id = 1;
   string steam_id = 2;
   string username = 3;
-  string email = 4;
   string avatar_url = 5;
   google.protobuf.Timestamp created_at = 6;
   google.protobuf.Timestamp last_login_at = 7;

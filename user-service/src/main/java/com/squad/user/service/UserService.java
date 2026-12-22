@@ -1,27 +1,35 @@
 package com.squad.user.service;
 
+import com.squad.user.domain.dto.CreateUserDto;
 import com.squad.user.domain.dto.UserDto;
 import com.squad.user.domain.entity.User;
+import com.squad.user.kafka.dto.UserRegisteredEvent;
 import com.squad.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
 
+    @Transactional
+    public void createUser(CreateUserDto dto) {
+        int inserted = userRepository.insertIfNotExists(
+                dto.id(),
+                dto.username(),
+                dto.steamId(),
+                dto.avatarUrl());
 
-    public User getUserByEmail(String email) {
-        return userRepository.findByEmail(email).orElseThrow(
-                () -> new IllegalArgumentException("User with email " + email + " not found")
-        );
+        if(inserted == 0) {
+            log.debug("User {} already exists, skipping duplicate event", dto.id());
+        }
     }
 
     public UserDto getUserDtoById(UUID id) {
@@ -42,13 +50,11 @@ public class UserService {
         );
     }
 
-
     private UserDto mapToUserDto(User entity) {
         return new UserDto(
                 entity.getId(),
                 entity.getSteamId(),
                 entity.getUsername(),
-                entity.getEmail(),
                 entity.getAvatarUrl(),
                 entity.getCreatedAt(),
                 entity.getLastLoginAt()

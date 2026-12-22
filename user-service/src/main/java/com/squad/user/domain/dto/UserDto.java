@@ -5,9 +5,8 @@ import java.util.UUID;
 
 public record UserDto(
         UUID id,
-        String steamId,
         String username,
-        String email,
+        String steamId,
         String avatarUrl,
         OffsetDateTime createdAt,
         OffsetDateTime lastLoginAt
