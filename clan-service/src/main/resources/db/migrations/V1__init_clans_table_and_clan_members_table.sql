@@ -1,4 +1,4 @@
-CREATE TABLE clan (
+CREATE TABLE IF NOT EXISTS clan (
    id UUID PRIMARY KEY,
    name VARCHAR(100) UNIQUE NOT NULL,
    tag VARCHAR(10) NOT NULL,
@@ -12,7 +12,7 @@ CREATE TABLE clan (
    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE clan_member (
+CREATE TABLE IF NOT EXISTS clan_member (
   id UUID PRIMARY KEY,
   clan_id UUID NOT NULL REFERENCES clan(id) ON DELETE CASCADE,
   user_id UUID NOT NULL UNIQUE,
@@ -20,5 +20,5 @@ CREATE TABLE clan_member (
   joined_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_clan_members_clan_id ON clan_member(clan_id);
-CREATE INDEX idx_clan_members_user_id ON clan_member(user_id);
+CREATE INDEX IF NOT EXISTS idx_clan_members_clan_id ON clan_member(clan_id);
+CREATE INDEX IF NOT EXISTS idx_clan_members_user_id ON clan_member(user_id);
