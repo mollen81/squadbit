@@ -9,7 +9,7 @@ option java_package = "com.squad.user.grpc";
 
 service UserService {
   rpc GetUserById (GetUserByIdRequest) returns (GetUserByIdResponse);
-  rpc GetUserByUsername (GetUserByUsernameRequest) returns (GetUSerByUsernameResponse);
+  rpc GetUserByUsername (GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
   rpc GetUserBySteamId (GetUserBySteamIdRequest) returns (GetUserBySteamIdResponse);
   rpc SignIn(SignInRequest) returns (SignInResponse);
   rpc SignUp(SignUpRequest) returns (SignUpResponse);
@@ -30,7 +30,7 @@ message GetUserByUsernameRequest {
   string username = 1;
 }
 
-message GetUSerByUsernameResponse {
+message GetUserByUsernameResponse {
   User user = 1;
 }
 
