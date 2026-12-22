@@ -3,20 +3,31 @@ services:
     image: postgres:15-alpine
     container_name: postgres
     environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - AUTH_USER_PASS=${AUTH_USER_PASS}
-      - USER_USER_PASS=${USER_USER_PASS}
-      - CLAN_USER_PASS=${CLAN_USER_PASS}
-      - STATS_USER_PASS=${STATS_USER_PASS}
-      - EVENT_USER_PASS=${EVENT_USER_PASS}
-      - DEPLOYMENT_USER_PASS=${DEPLOYMENT_USER_PASS}
-      - PAYMENT_USER_PASS=${PAYMENT_USER_PASS}
+      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER is not set}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set}
+      - AUTH_USER_PASS=${AUTH_USER_PASS:?AUTH_USER_PASS is not set}
+      - USER_USER_PASS=${USER_USER_PASS:?USER_USER_PASS is not set}
+      - CLAN_USER_PASS=${CLAN_USER_PASS:?CLAN_USER_PASS is not set}
+      - STATS_USER_PASS=${STATS_USER_PASS:?STATS_USER_PASS is not set}
+      - EVENT_USER_PASS=${EVENT_USER_PASS:?EVENT_USER_PASS is not set}
+      - DEPLOYMENT_USER_PASS=${DEPLOYMENT_USER_PASS:?DEPLOYMENT_USER_PASS is not set}
+      - PAYMENT_USER_PASS=${PAYMENT_USER_PASS:?PAYMENT_USER_PASS is not set}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./infra/postgres/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+      - type: bind
+        source: ./infra/postgres/init-db.sh
+        target: /docker-entrypoint-initdb.d/init-db.sh
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: [ "CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$${POSTGRES_DB:-$$POSTGRES_USER}"' ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 
   redis:
@@ -197,19 +208,6 @@ services:
       - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}/deployment_db
       - SPRING_DATASOURCE_USERNAME=deployment_user
       - SPRING_DATASOURCE_PASSWORD=${DEPLOYMENT_USER_PASS}
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS=${SPRING_KAFKA_BOOTSTRAP_SERVERS}
-
-  auth-service:
-    build:
-      context: .
-      dockerfile: auth-service/Dockerfile
-    container_name: auth-service
-    ports:
-      - "8089:8089"
-    environment:
-      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}/auth_db
-      - SPRING_DATASOURCE_USERNAME=auth_user
-      - SPRING_DATASOURCE_PASSWORD=${AUTH_USER_PASS}
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=${SPRING_KAFKA_BOOTSTRAP_SERVERS}
 
 
