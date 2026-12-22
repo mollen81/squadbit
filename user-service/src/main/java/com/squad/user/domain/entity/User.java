@@ -1,7 +1,8 @@
-package com.squad.user.domain;
+package com.squad.user.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -18,20 +19,18 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "steam_id", unique = true, nullable = false, length = 20)
-    private String steamId;
+    @Column(name = "username", nullable = false, length = 100)
+    private String username;
 
-    @Column(name = "display_name", length = 100)
-    private String displayName;
+    @Column(name = "steam_id", unique = true, length = 20)
+    private String steamId;
 
     @Column(name = "avatar_url")
     private String avatarUrl;
 
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
+    @CreationTimestamp
     private OffsetDateTime createdAt;
-
-    @Column(name = "updated_at")
-    private OffsetDateTime updatedAt;
 
     @Column(name = "last_login_at")
     private OffsetDateTime lastLoginAt;

@@ -3,13 +3,31 @@ services:
     image: postgres:15-alpine
     container_name: postgres
     environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER:?POSTGRES_USER is not set}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set}
+      - AUTH_USER_PASS=${AUTH_USER_PASS:?AUTH_USER_PASS is not set}
+      - USER_USER_PASS=${USER_USER_PASS:?USER_USER_PASS is not set}
+      - CLAN_USER_PASS=${CLAN_USER_PASS:?CLAN_USER_PASS is not set}
+      - STATS_USER_PASS=${STATS_USER_PASS:?STATS_USER_PASS is not set}
+      - EVENT_USER_PASS=${EVENT_USER_PASS:?EVENT_USER_PASS is not set}
+      - DEPLOYMENT_USER_PASS=${DEPLOYMENT_USER_PASS:?DEPLOYMENT_USER_PASS is not set}
+      - PAYMENT_USER_PASS=${PAYMENT_USER_PASS:?PAYMENT_USER_PASS is not set}
     ports:
-      - "${POSTGRES_PORT}:5432"
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/init-db.sh
+        target: /docker-entrypoint-initdb.d/init-db.sh
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: [ "CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$${POSTGRES_DB:-$$POSTGRES_USER}"' ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 
   redis:
@@ -87,13 +105,14 @@ services:
     container_name: user-service
     ports:
       - "8081:8081"
+      - "9091:9091"
     depends_on:
       - postgres
     # Явно пробрасываем переменные из хост-системы внутрь контейнера
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:${POSTGRES_PORT}/${POSTGRES_DB}
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}/user_db
+      - SPRING_DATASOURCE_USERNAME=user_user
+      - SPRING_DATASOURCE_PASSWORD=${USER_USER_PASS}
       - SPRING_DATA_REDIS_HOST=${SPRING_DATA_REDIS_HOST}
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=${SPRING_KAFKA_BOOTSTRAP_SERVERS}
       - STEAM_API_KEY=${STEAM_API_KEY}
@@ -128,12 +147,14 @@ services:
     ports:
       - "8083:8083"
     environment:
-      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
-      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}/stats_db
+      - SPRING_DATASOURCE_USERNAME=stats_user
+      - SPRING_DATASOURCE_PASSWORD=${STATS_USER_PASS}
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=${SPRING_KAFKA_BOOTSTRAP_SERVERS}
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS_PORT=${SPRING_KAFKA_BOOTSTRAP_SERVERS_PORT}
       - STEAM_API_KEY=${STEAM_API_KEY}
+    depends_on:
+      - postgres
+      - kafka
 
   event-service:
     build:
@@ -148,9 +169,9 @@ services:
       kafka:
         condition: service_healthy
     environment:
-      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
-      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}/event_db
+      - SPRING_DATASOURCE_USERNAME=event_user
+      - SPRING_DATASOURCE_PASSWORD=${EVENT_USER_PASS}
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=${SPRING_KAFKA_BOOTSTRAP_SERVERS}
       - EVENT_SERVICE_GRPC_PORT=${EVENT_SERVICE_GRPC_PORT}
       - CLAN_SERVICE_GRPC_HOST=${CLAN_SERVICE_GRPC_HOST}
@@ -167,11 +188,10 @@ services:
     depends_on:
       - postgres
     environment:
-      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
-      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}/clan_db
+      - SPRING_DATASOURCE_USERNAME=clan_user
+      - SPRING_DATASOURCE_PASSWORD=${CLAN_USER_PASS}
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=${SPRING_KAFKA_BOOTSTRAP_SERVERS}
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS_PORT=${SPRING_KAFKA_BOOTSTRAP_SERVERS_PORT}
       - CLAN_SERVICE_GRPC_HOST=${CLAN_SERVICE_GRPC_HOST}
       - CLAN_SERVICE_GRPC_PORT=${CLAN_SERVICE_GRPC_PORT}
       - STATS_SERVICE_GRPC_HOST=${STATS_SERVICE_GRPC_HOST}
@@ -185,11 +205,10 @@ services:
     ports:
       - "8087:8087"
     environment:
-      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
-      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}/deployment_db
+      - SPRING_DATASOURCE_USERNAME=deployment_user
+      - SPRING_DATASOURCE_PASSWORD=${DEPLOYMENT_USER_PASS}
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=${SPRING_KAFKA_BOOTSTRAP_SERVERS}
-      - SPRING_KAFKA_BOOTSTRAP_SERVERS_PORT=${SPRING_KAFKA_BOOTSTRAP_SERVERS_PORT}
 
 
 volumes:
