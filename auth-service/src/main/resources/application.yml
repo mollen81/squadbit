@@ -1,0 +1,36 @@
+server:
+  port: 8089
+
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}/auth_db
+    username: {SPRING_DATASOURCE_URL}
+    password: ${AUTH_USER_PASS}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      show-sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migrations
+    table: flyway_schema_history_clans
+    baseline-on-migrate: true
+    baseline-version: '0'
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS}
+    consumer:
+      group-id: clan-workers
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+
+grpc:
+  server:
+    port: 9099
