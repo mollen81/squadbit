@@ -8,10 +8,10 @@ rootProject.name = 'squadbit'
         'event-service',
         'stats-service',
         'deployment-service',
-        'payment-service'
+        'payment-service',
+        'auth-service'
 ].each { module ->
     if (file(module).isDirectory()) {
         include(module)
     }
 }
-include 'auth-service'

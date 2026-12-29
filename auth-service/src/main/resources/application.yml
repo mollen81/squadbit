@@ -18,7 +18,7 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migrations
-    table: flyway_schema_history_clans
+    table: flyway_schema_history
     baseline-on-migrate: true
     baseline-version: '0'
   kafka:
