@@ -10,6 +10,4 @@ import java.util.UUID;
 @Repository
 public interface AuthAccountsRepository extends JpaRepository<AuthAccount, UUID> {
     Optional<AuthAccount> findByEmail(String email);
-    Optional<AuthAccount> findByUsername(String username);
-    Optional<AuthAccount> findBySteamId(String steamId);
 }
