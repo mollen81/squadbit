@@ -27,14 +27,4 @@ public class AccountService {
         return accountsRepository.findByEmail(email).orElseThrow(
                 () -> new IllegalArgumentException("Account with email: %s has not found".formatted(email)));
     }
-
-    public AuthAccount getAccountByUsername(String username) {
-        return accountsRepository.findByEmail(username).orElseThrow(
-                () -> new IllegalArgumentException("Account with username: %s has not found".formatted(username)));
-    }
-
-    public AuthAccount getAccountBySteamId(String steamId) {
-        return accountsRepository.findBySteamId(steamId).orElseThrow(
-                () -> new IllegalArgumentException("Account with SteamId: %s has not found".formatted(steamId)));
-    }
 }

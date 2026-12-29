@@ -1,7 +1,7 @@
 package com.squadbit.auth.domain.enums;
 
 public enum AccountStatus {
-    ACTIVE,
-    SUSPENDED,
-    BANNED
+    STATUS_ACTIVE,
+    STATUS_SUSPENDED,
+    STATUS_BANNED
 }

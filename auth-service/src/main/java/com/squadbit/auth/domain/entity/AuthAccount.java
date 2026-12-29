@@ -2,7 +2,6 @@ package com.squadbit.auth.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import com.squadbit.auth.domain.enums.AccountStatus;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -31,10 +30,9 @@ public class AuthAccount {
     @Builder.Default
     private Boolean emailVerified = false;
 
-    @Column(nullable = false, length = 32)
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private AccountStatus status = AccountStatus.ACTIVE;
+    @JoinColumn(name = "status_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    private AccountStatusEntity status;
 
     @JoinColumn(name = "role_id", nullable = false)
     @ManyToOne(fetch = FetchType.EAGER, optional = false)

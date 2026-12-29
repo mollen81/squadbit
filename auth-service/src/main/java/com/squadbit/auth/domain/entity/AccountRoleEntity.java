@@ -13,9 +13,9 @@ import com.squadbit.auth.domain.enums.AccountRole;
 @Builder
 public class AccountRoleEntity {
     @Id
-    Integer id;
+    private Integer id;
 
     @Column(name = "role_name", unique = true, nullable = false)
     @Enumerated(EnumType.STRING)
-    AccountRole roleName;
+    private AccountRole role;
 }
